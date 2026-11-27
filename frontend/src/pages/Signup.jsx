@@ -1,28 +1,34 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, AlertCircle, Loader2, ArrowLeft, ShieldCheck, Lock } from 'lucide-react';
 import PasswordStrengthMeter, { evaluatePassword } from '../components/PasswordStrengthMeter';
 import GoogleAuthButton from '../components/GoogleAuthButton';
 import GitHubAuthButton from '../components/GitHubAuthButton';
 import Seo from '../components/Seo';
+import { resolveIntent, isAllowedIntent } from '../utils/authIntent';
 
 export default function Signup() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const intent = searchParams.get('intent');
+  const initialRole = searchParams.get('role') === 'freelancer' || intent === 'profile' ? 'freelancer' : 'client';
   const { register, user } = useAuth();
 
   React.useEffect(() => {
-    if (user) {
-      if (user.role === 'client') {
-        navigate('/client/dashboard', { replace: true });
-      } else {
-        navigate('/freelancer/dashboard', { replace: true });
-      }
+    if (isAllowedIntent(intent)) {
+      try { sessionStorage.setItem('postAuthIntent', intent); } catch {}
     }
-  }, [user, navigate]);
+  }, [intent]);
+
+  React.useEffect(() => {
+    if (user) {
+      navigate(resolveIntent(intent, user.role), { replace: true });
+    }
+  }, [user, navigate, intent]);
 
   // Role: 'client' ("I'm hiring") vs 'freelancer' ("I'm a freelancer")
-  const [role, setRole] = useState('client');
+  const [role, setRole] = useState(initialRole);
   const [formData, setFormData] = useState({
     name: '',
     username: '',
@@ -85,13 +91,10 @@ export default function Signup() {
 
       if (data?.requiresVerification) {
         localStorage.setItem('pendingEmail', formData.email.trim());
-        navigate(`/check-email?email=${encodeURIComponent(formData.email.trim())}`);
+        const suffix = isAllowedIntent(intent) ? `&intent=${encodeURIComponent(intent)}` : '';
+        navigate(`/check-email?email=${encodeURIComponent(formData.email.trim())}${suffix}`);
       } else {
-        if (data?.user?.role === 'client' || role === 'client') {
-          navigate('/client/dashboard');
-        } else {
-          navigate('/freelancer/dashboard');
-        }
+        navigate(resolveIntent(intent, data?.user?.role || role));
       }
     } catch (err) {
       const d = err.response?.data || err.data;
@@ -353,7 +356,10 @@ export default function Signup() {
           {/* Footer Link */}
           <div className="mt-6 text-center text-xs text-slate-500">
             Already have an account?{' '}
-            <Link to="/login" className="font-bold text-accent-text hover:underline cursor-pointer">
+            <Link
+              to={isAllowedIntent(intent) ? `/login?intent=${encodeURIComponent(intent)}` : '/login'}
+              className="font-bold text-accent-text hover:underline cursor-pointer"
+            >
               Sign in here
             </Link>
           </div>

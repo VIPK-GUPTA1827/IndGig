@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Seo from '../components/Seo';
+import SiteFooter from '../components/layout/SiteFooter';
 
 export default function Terms() {
   return (
@@ -181,6 +182,7 @@ export default function Terms() {
 
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,24 +1,29 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, AlertCircle, Loader2, ArrowLeft, ShieldCheck, Lock } from 'lucide-react';
 import GoogleAuthButton from '../components/GoogleAuthButton';
 import GitHubAuthButton from '../components/GitHubAuthButton';
 import Seo from '../components/Seo';
+import { resolveIntent, isAllowedIntent } from '../utils/authIntent';
 
 export default function Login() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const intent = searchParams.get('intent');
   const { login, user } = useAuth();
 
   React.useEffect(() => {
-    if (user) {
-      if (user.role === 'client') {
-        navigate('/client/dashboard', { replace: true });
-      } else {
-        navigate('/freelancer/dashboard', { replace: true });
-      }
+    if (isAllowedIntent(intent)) {
+      try { sessionStorage.setItem('postAuthIntent', intent); } catch {}
     }
-  }, [user, navigate]);
+  }, [intent]);
+
+  React.useEffect(() => {
+    if (user) {
+      navigate(resolveIntent(intent, user.role), { replace: true });
+    }
+  }, [user, navigate, intent]);
 
   const [formData, setFormData] = useState({
     email: '',
@@ -54,16 +59,12 @@ export default function Login() {
     setSubmitting(true);
 
     try {
-      const user = await login({
+      const loggedUser = await login({
         email: formData.email.trim(),
         password: formData.password
       });
 
-      if (user.role === 'client') {
-        navigate('/client/dashboard');
-      } else {
-        navigate('/freelancer/dashboard');
-      }
+      navigate(resolveIntent(intent, loggedUser.role));
     } catch (err) {
       const d = err.response?.data || err.data;
       setError(d?.message || err.message || 'Invalid email or password. Please try again.');
@@ -250,7 +251,10 @@ export default function Login() {
           {/* Footer Link */}
           <div className="mt-6 text-center text-xs text-slate-500">
             Don't have an account?{' '}
-            <Link to="/signup" className="font-bold text-accent-text hover:underline cursor-pointer">
+            <Link
+              to={isAllowedIntent(intent) ? `/signup?intent=${encodeURIComponent(intent)}` : '/signup'}
+              className="font-bold text-accent-text hover:underline cursor-pointer"
+            >
               Create one now
             </Link>
           </div>

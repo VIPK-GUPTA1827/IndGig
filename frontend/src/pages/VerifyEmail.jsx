@@ -4,6 +4,7 @@ import { CheckCircle2, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
 import Seo from '../components/Seo';
+import { resolveIntent } from '../utils/authIntent';
 
 export default function VerifyEmail() {
   const { token } = useParams();
@@ -47,10 +48,15 @@ export default function VerifyEmail() {
             updateUser(data.user);
           }
 
-          // Auto-redirect to dashboard after 2 seconds
+          // Auto-redirect preserving post-auth intent if present
           timerRef.current = setTimeout(() => {
             const role = data.user?.role || 'client';
-            navigate(role === 'freelancer' ? '/freelancer/dashboard' : '/client/dashboard');
+            let savedIntent = null;
+            try {
+              savedIntent = sessionStorage.getItem('postAuthIntent');
+              sessionStorage.removeItem('postAuthIntent');
+            } catch {}
+            navigate(resolveIntent(savedIntent, role));
           }, 2000);
         } else {
           setSuccess(false);

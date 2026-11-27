@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { SkeletonGrid } from '../components/Skeleton';
 import Seo from '../components/Seo';
 import InviteToProjectDialog from '../components/InviteToProjectDialog';
+import SiteFooter from '../components/layout/SiteFooter';
 
 const AVAILABILITY_LABELS = {
   available: { text: 'Available now', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
@@ -464,6 +465,7 @@ export default function FreelancerDirectory() {
         clientId={user?._id}
         onInvited={(res) => toast?.success(res?.duplicate ? 'Already invited to this project' : 'Invitation sent!')}
       />
+      <SiteFooter />
     </div>
   );
 }

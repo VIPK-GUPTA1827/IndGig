@@ -27,6 +27,11 @@ const GitHubCallback = lazy(() => import('./pages/auth/GitHubCallback'));
 const Marketplace = lazy(() => import('./pages/Marketplace'));
 const FreelancerDirectory = lazy(() => import('./pages/FreelancerDirectory'));
 const SavedSearches = lazy(() => import('./pages/SavedSearches'));
+const StartProject = lazy(() => import('./pages/StartProject'));
+const StartProfile = lazy(() => import('./pages/StartProfile'));
+const HowItWorks = lazy(() => import('./pages/HowItWorks'));
+const PaymentInfo = lazy(() => import('./pages/PaymentInfo'));
+const Contact = lazy(() => import('./pages/Contact'));
 const GigDetail = lazy(() => import('./pages/GigDetail'));
 const Maintenance = lazy(() => import('./pages/Maintenance'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -92,6 +97,11 @@ function App() {
                       <Route path="/marketplace" element={<Marketplace />} />
                       <Route path="/freelancers" element={<FreelancerDirectory />} />
                       <Route path="/saved-searches" element={<ProtectedRoute><SavedSearches /></ProtectedRoute>} />
+                      <Route path="/start/project" element={<StartProject />} />
+                      <Route path="/start/profile" element={<StartProfile />} />
+                      <Route path="/how-it-works" element={<HowItWorks />} />
+                      <Route path="/payment-info" element={<PaymentInfo />} />
+                      <Route path="/contact" element={<Contact />} />
                       <Route path="/gigs" element={<Marketplace />} />
                       <Route path="/gigs/:id" element={<GigDetail />} />
                       <Route path="/jobs" element={<Marketplace />} />

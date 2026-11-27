@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, Navigate, Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, Navigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useModalDismiss } from '../hooks/useModalDismiss';
@@ -63,6 +63,8 @@ export default function ClientDashboard() {
   const { toast } = useToast();
   const { user, logout, switchRole, loading: authLoading, updateUser } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const consumedCreateRef = useRef(false);
 
   // State
   const [switching, setSwitching] = useState(false);
@@ -171,6 +173,17 @@ export default function ClientDashboard() {
       });
     }
   }, [user?._id, user?.role]);
+
+  useEffect(() => {
+    if (authLoading || !user || user.role !== 'client' || consumedCreateRef.current) return;
+    if (searchParams.get('create') === 'project') {
+      consumedCreateRef.current = true;
+      handleOpenCreateModal();
+      const next = new URLSearchParams(searchParams);
+      next.delete('create');
+      setSearchParams(next, { replace: true });
+    }
+  }, [authLoading, user, searchParams, setSearchParams]);
 
   // Escape key & scroll-lock for modals
   useModalDismiss(isPostModalOpen, () => {

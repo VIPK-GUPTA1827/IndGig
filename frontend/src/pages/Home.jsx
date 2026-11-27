@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   ShieldCheck, 
@@ -27,9 +27,11 @@ import 'aos/dist/aos.css';
 import api from '../utils/api';
 import Seo from '../components/Seo';
 import Logo from '../components/Logo';
+import SiteFooter from '../components/layout/SiteFooter';
 
 export default function Home() {
   const navigate = useNavigate();
+  const { hash } = useLocation();
   const [activeTab, setActiveTab] = useState('client');
   const [openFaq, setOpenFaq] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -52,6 +54,15 @@ export default function Home() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.slice(1);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [hash]);
 
   const toggleFaq = (index) => {
     setOpenFaq(openFaq === index ? null : index);
@@ -112,7 +123,7 @@ export default function Home() {
                 Sign In
               </Link>
               <Link 
-                to="/signup" 
+                to="/start/project" 
                 className="rounded-full bg-[#F2A541] hover:bg-[#D9943A] px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-[#243040] shadow-xs hover:shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap"
               >
                 Post a Project
@@ -187,7 +198,7 @@ export default function Home() {
                   Sign In
                 </Link>
                 <Link
-                  to="/signup"
+                  to="/start/project"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex-1 text-center py-2.5 rounded-xl bg-[#F2A541] text-[#243040] text-xs font-bold shadow-xs hover:bg-[#D9943A]"
                 >
@@ -769,7 +780,7 @@ export default function Home() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-3">
             <Link 
-              to="/signup" 
+              to="/start/project" 
               className="rounded-full bg-[#F2A541] hover:bg-[#D9943A] text-[#243040] px-7 py-3 text-sm font-bold shadow-xs active:scale-95 transition-all text-center"
             >
               Post a project
@@ -784,76 +795,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 11. FOOTER (Background: Alt #EAF1F7, Text: #5A6675, Links: #2F6FAB) */}
-      <footer className="bg-[#EAF1F7] text-[#5A6675] py-12 border-t border-[#DDE5ED] text-xs">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-10">
-            
-            {/* Brand Column */}
-            <div className="md:col-span-4 space-y-2.5">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2F6FAB] text-white font-bold text-xs">IG</div>
-                <span className="text-base font-bold text-[#243040] tracking-tight">
-                  IndGig
-                </span>
-                <span className="text-[9px] bg-white text-[#2F6FAB] font-bold px-1.5 py-0.5 rounded border border-[#DDE5ED]">IN</span>
-              </div>
-              <p className="text-[#5A6675] max-w-sm text-xs leading-relaxed">
-                India's milestone-based marketplace for technical talent.
-              </p>
-              <div className="pt-0.5 text-[11px] text-[#5A6675]/80">
-                Milestones · Clear scope · Portfolios
-              </div>
-            </div>
-            
-            {/* Links Columns */}
-            <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-6">
-              <div>
-                <h4 className="font-bold text-[#243040] mb-3 uppercase tracking-wider text-[11px]">Product</h4>
-                <ul className="space-y-2 font-medium">
-                  <li><a href="/#how-it-works" className="hover:text-[#2F6FAB] transition-colors">How it works</a></li>
-                  <li><a href="/#choose-path" className="hover:text-[#2F6FAB] transition-colors">Clients &amp; Devs</a></li>
-                  <li><a href="/#features" className="hover:text-[#2F6FAB] transition-colors">Features</a></li>
-                  <li><a href="/#faq" className="hover:text-[#2F6FAB] transition-colors">FAQ</a></li>
-                  <li><Link to="/about" className="text-[#2F6FAB] hover:underline font-bold">About IndGig</Link></li>
-                </ul>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-[#243040] mb-3 uppercase tracking-wider text-[11px]">Solutions</h4>
-                <ul className="space-y-2 font-medium">
-                  <li><Link to="/marketplace?category=Web%20Development" className="hover:text-[#2F6FAB] transition-colors">Web &amp; Mobile Apps</Link></li>
-                  <li><Link to="/marketplace?category=Data%20Science%20%26%20AI" className="hover:text-[#2F6FAB] transition-colors">AI &amp; Automation</Link></li>
-                  <li><Link to="/marketplace?category=UI%2FUX%20Design" className="hover:text-[#2F6FAB] transition-colors">Product Design UI/UX</Link></li>
-                  <li><Link to="/marketplace?category=DevOps%20%26%20Cloud" className="hover:text-[#2F6FAB] transition-colors">Cloud &amp; DevOps</Link></li>
-                </ul>
-              </div>
-
-              <div className="col-span-2 sm:col-span-1">
-                <h4 className="font-bold text-[#243040] mb-3 uppercase tracking-wider text-[11px]">Legal &amp; Trust</h4>
-                <ul className="space-y-2 font-medium">
-                  <li><Link to="/terms" className="hover:text-[#2F6FAB] transition-colors">Terms of Service</Link></li>
-                  <li><Link to="/privacy" className="hover:text-[#2F6FAB] transition-colors">Privacy Policy</Link></li>
-                  <li><a href="/#how-it-works" className="hover:text-[#2F6FAB] transition-colors">Milestone Workflow</a></li>
-                  <li><a href="/#faq" className="hover:text-[#2F6FAB] transition-colors">Demo Payment Mode</a></li>
-                </ul>
-              </div>
-            </div>
-
-          </div>
-          
-          <div className="pt-6 border-t border-[#DDE5ED] flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-center sm:text-left">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4">
-              <p>© {new Date().getFullYear()} IndGig. All rights reserved.</p>
-              <Link to="/terms" className="hover:text-[#2F6FAB] transition-colors">Terms</Link>
-              <Link to="/privacy" className="hover:text-[#2F6FAB] transition-colors">Privacy</Link>
-              <Link to="/about" className="hover:text-[#2F6FAB] transition-colors">About</Link>
-            </div>
-            <p className="font-medium text-[#243040]">Built for people who build software.</p>
-          </div>
-        </div>
-      </footer>
-
+      <SiteFooter />
     </div>
   );
 }

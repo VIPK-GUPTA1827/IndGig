@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { SkeletonGrid } from '../components/Skeleton';
 import Seo from '../components/Seo';
+import SiteFooter from '../components/layout/SiteFooter';
 
 const CATEGORIES = [
   'All',
@@ -409,6 +410,7 @@ export default function Marketplace() {
           </div>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }

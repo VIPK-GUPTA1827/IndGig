@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, ShieldCheck, Code2, AlertCircle, Compass } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Seo from '../components/Seo';
+import SiteFooter from '../components/layout/SiteFooter';
 
 export default function About() {
   return (
@@ -184,6 +185,7 @@ export default function About() {
 
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

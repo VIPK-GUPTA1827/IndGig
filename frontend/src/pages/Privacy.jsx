@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, Shield, Lock, FileCode, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Seo from '../components/Seo';
+import SiteFooter from '../components/layout/SiteFooter';
 
 export default function Privacy() {
   return (
@@ -188,6 +189,7 @@ export default function Privacy() {
 
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }
