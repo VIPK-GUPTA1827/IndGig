@@ -6,7 +6,7 @@ import SiteFooter from '../components/layout/SiteFooter';
 
 export default function Privacy() {
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans selection:bg-accent-text selection:text-white">
+    <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans selection:bg-accent-text selection:text-white flex flex-col">
       <Seo 
         title="Privacy Policy — IndGig Marketplace"
         description="Learn how IndGig collects, stores, and protects your account information, workspace chats, and user data with strict privacy safeguards."
@@ -23,7 +23,7 @@ export default function Privacy() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="mb-6 text-left">
           <span className="text-xs font-mono font-bold text-accent-text bg-accent-text/10 px-3 py-1 rounded-full uppercase tracking-wider">
             Transparency & Security

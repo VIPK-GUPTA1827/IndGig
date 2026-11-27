@@ -138,7 +138,7 @@ export default function Marketplace() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
       <Seo 
         title="Explore Gigs & Tech Projects — IndGig Marketplace"
         description="Browse open software, web development, mobile apps, and UI/UX projects on IndGig. Work with verified Indian clients with milestone safety."
@@ -267,7 +267,7 @@ export default function Marketplace() {
         </div>
       </div>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6">
         {/* Error State with Retry Button */}
         {error && (
           <div role="alert" className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-rose-800">

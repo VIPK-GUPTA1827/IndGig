@@ -145,7 +145,7 @@ export default function FreelancerDirectory() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#243040] font-sans">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#243040] font-sans flex flex-col">
       <Seo
         title="Find Developers & Tech Freelancers — IndGig"
         description="Browse verified Indian developers, designers, and engineers by skills, hourly rate, and live availability."
@@ -175,7 +175,7 @@ export default function FreelancerDirectory() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#243040]">Technical Talent Directory</h2>
