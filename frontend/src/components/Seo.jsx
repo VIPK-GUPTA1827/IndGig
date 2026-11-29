@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 const BASE_URL = 'https://indgig.vercel.app';
 const DEFAULT_TITLE = 'IndGig — Milestone-Based Marketplace for Technical Talent';
 const DEFAULT_DESC = 'Discover Indian technical talent, agree on deliverables, and collaborate with milestone-based workflows and real-time workspaces on IndGig.';
-const DEFAULT_IMAGE = `${BASE_URL}/og/default.png`;
+const DEFAULT_IMAGE = `${BASE_URL}/og/default.png?v=2`;
 
 export default function Seo({
   title = DEFAULT_TITLE,
