@@ -15,13 +15,31 @@ const SAFE_USER_SELECT = [
     'isEmailVerified', 'isProfileComplete', 'walletBalance', 'createdAt'
 ].join(' ');
 
-// Middleware to restrict access only to admins
+const STEP_UP_WINDOW_MS = 12 * 60 * 60 * 1000;
+
+// Middleware to restrict access only to admins (and enforce step-up MFA when enrolled)
 const adminOnly = (req, res, next) => {
-    if (req.user && req.user.role === 'admin') {
-        next();
-    } else {
-        res.status(403).json({ success: false, message: 'Access denied. Admins only.' });
+    if (!req.user || req.user.role !== 'admin') {
+        return res.status(403).json({ success: false, message: 'Access denied. Admins only.' });
     }
+    if (req.user.mfa?.enabled) {
+        const verifiedAt = Number(req.auth?.mfaVerifiedAt || 0);
+        if (!verifiedAt) {
+            return res.status(403).json({
+                success: false,
+                code: 'MFA_REQUIRED',
+                message: 'Two-factor authentication is required for admin actions.'
+            });
+        }
+        if (Date.now() - verifiedAt > STEP_UP_WINDOW_MS) {
+            return res.status(403).json({
+                success: false,
+                code: 'REAUTH_REQUIRED',
+                message: 'Admin MFA verification expired. Please enter a fresh code.'
+            });
+        }
+    }
+    next();
 };
 
 // @desc    Get dashboard statistics for Admin

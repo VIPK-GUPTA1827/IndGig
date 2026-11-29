@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const cors = require('cors');
 const path = require('path');
 const mongoose = require('mongoose');
@@ -12,6 +13,13 @@ mongoose.set('strictQuery', true);
 
 const app = express();
 app.set('trust proxy', 1);
+
+app.use((req, res, next) => {
+  const incoming = req.get('x-request-id');
+  req.id = (incoming && /^[A-Za-z0-9_-]{8,64}$/.test(incoming)) ? incoming : crypto.randomUUID();
+  res.setHeader('X-Request-Id', req.id);
+  next();
+});
 
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(cors(corsOptions));

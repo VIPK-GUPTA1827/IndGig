@@ -18,8 +18,8 @@ const cookieBase = () => {
   };
 };
 
-const signAccessToken = (user) => jwt.sign(
-  { id: user._id.toString(), v: user.tokenVersion || 0 },
+const signAccessToken = (user, extraClaims = {}) => jwt.sign(
+  { id: user._id.toString(), v: user.tokenVersion || 0, ...extraClaims },
   process.env.JWT_SECRET,
   { expiresIn: '15m' }
 );
@@ -46,8 +46,8 @@ function writeAuthCookies(res, accessToken, refreshToken) {
   res.cookie('refreshToken', refreshToken, { ...cookieBase(), maxAge: REFRESH_MS, path: '/api' });
 }
 
-async function sendAuthTokens(req, res, user) {
-  const accessToken = signAccessToken(user);
+async function sendAuthTokens(req, res, user, extraClaims = {}) {
+  const accessToken = signAccessToken(user, extraClaims);
   const refreshToken = await issueRefreshToken(user, req);
 
   writeAuthCookies(res, accessToken, refreshToken);

@@ -239,6 +239,13 @@ const userSchema = new mongoose.Schema({
             createdAt: { type: Date, default: Date.now }
         }
     ],
+    mfa: {
+        enabled: { type: Boolean, default: false },
+        secretEnc: { type: String, select: false },
+        lastUsedStep: { type: Number, default: -1, select: false },
+        recoveryCodeHashes: { type: [String], default: [], select: false },
+        enrolledAt: { type: Date }
+    },
     tokenVersion: {
         type: Number,
         default: 0

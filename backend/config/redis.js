@@ -154,8 +154,11 @@ function cacheMiddleware(ttlSeconds = 30) {
   };
 }
 
+const getRedisClient = () => (isRedisConnected && redis ? redis : null);
+
 module.exports = {
   redis,
+  getRedisClient,
   getCache,
   setCache,
   clearCache,

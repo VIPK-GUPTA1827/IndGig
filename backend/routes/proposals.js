@@ -14,6 +14,7 @@ const { createProposalSchema, proposalStatusSchema, idParams } = require('../val
 const { sendNotification } = require('../utils/notifications');
 
 const rateLimit = require('express-rate-limit');
+const { createSharedStore } = require('../utils/rateLimiters');
 
 const router = express.Router();
 
@@ -21,6 +22,7 @@ const router = express.Router();
 const createProposalLimiter = rateLimit({
     windowMs: 60 * 1000,
     max: process.env.NODE_ENV === 'test-rate-limit' ? 3 : 30,
+    store: createSharedStore('rl:proposals:'),
     standardHeaders: true,
     legacyHeaders: false,
     statusCode: 429,

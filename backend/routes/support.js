@@ -10,6 +10,8 @@ const { getTransporter, getSenderEmail } = require('../utils/mailer');
 
 const router = express.Router();
 
+const { createSharedStore } = require('../utils/rateLimiters');
+
 const ALLOWED_CATEGORIES = new Set(['general', 'account', 'project', 'payment-demo', 'bug', 'abuse']);
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const sha256 = (val) => crypto.createHash('sha256').update(String(val)).digest('hex');
@@ -17,6 +19,7 @@ const sha256 = (val) => crypto.createHash('sha256').update(String(val)).digest('
 const supportLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: process.env.NODE_ENV === 'test' ? 200 : 15,
+  store: createSharedStore('rl:support:'),
   standardHeaders: true,
   legacyHeaders: false,
   statusCode: 429,

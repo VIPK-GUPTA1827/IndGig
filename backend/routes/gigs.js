@@ -28,11 +28,13 @@ const escapeRegex = (text) => {
 };
 
 const rateLimit = require('express-rate-limit');
+const { createSharedStore } = require('../utils/rateLimiters');
 
 // Rate limiter for gig creation: prevent project creation spam
 const createGigLimiter = rateLimit({
     windowMs: 60 * 1000,
     max: process.env.NODE_ENV === 'test-rate-limit' ? 3 : 30,
+    store: createSharedStore('rl:gigs:'),
     standardHeaders: true,
     legacyHeaders: false,
     statusCode: 429,

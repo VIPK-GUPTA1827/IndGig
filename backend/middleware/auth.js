@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const User = require('../models/User');
 
-const SAFE_SELECT = '-password -resetPasswordToken -resetPasswordExpire -emailVerificationToken -emailVerificationExpire';
+const SAFE_SELECT = '-password -resetPasswordToken -resetPasswordExpire -emailVerificationToken -emailVerificationExpire -mfa.secretEnc -mfa.recoveryCodeHashes -mfa.lastUsedStep';
 
 const getToken = (req) => {
   if (req.cookies && req.cookies.token) return req.cookies.token;
@@ -57,6 +57,7 @@ const protectSession = async (req, res, next) => {
   }
 
   req.user = user;
+  req.auth = decoded;
   next();
 };
 

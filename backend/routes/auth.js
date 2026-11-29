@@ -16,8 +16,10 @@ const { registerSchema, loginSchema } = require('../validators/auth');
 const { getTransporter } = require('../utils/mailer');
 const { validatePassword } = require('../utils/passwordValidator');
 const { checkEmail } = require('../utils/emailCheck');
+const { generateSecret, verifyTotp, buildOtpAuthUri, encryptSecret, decryptSecret, generateRecoveryCodes, hashRecoveryCode } = require('../utils/totp');
 const { OAuth2Client } = require('google-auth-library');
 const rateLimit = require('express-rate-limit');
+const { createSharedStore } = require('../utils/rateLimiters');
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -27,6 +29,7 @@ const router = express.Router();
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: process.env.NODE_ENV === 'test-rate-limit' ? 3 : (process.env.NODE_ENV === 'production' ? 20 : 1000),
+    store: createSharedStore('rl:auth:'),
     standardHeaders: true,
     legacyHeaders: false,
     statusCode: 429,
@@ -116,6 +119,7 @@ const formatUserResponse = (user) => {
         hasSkippedOnboarding: Boolean(user.hasSkippedOnboarding),
         isEmailVerified: Boolean(user.isEmailVerified),
         verificationBadge: Boolean(user.verificationBadge),
+        mfaEnabled: Boolean(user.mfa?.enabled),
         walletBalance: user.walletBalance || 0,
         rating: user.rating || 0,
         reviewCount: user.reviewCount || 0,
@@ -1435,6 +1439,148 @@ router.post('/switch-role', protect, async (req, res) => {
     } catch (error) {
         console.error('Switch role error:', error.message);
         res.status(500).json({ success: false, message: safeErrorMessage(error, 'Unable to switch role. Please try again later.') });
+    }
+});
+
+// @desc    Start TOTP MFA enrollment for the authenticated user
+// @route   POST /api/auth/mfa/enroll
+// @access  Private
+router.post('/mfa/enroll', protect, authLimiter, async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id).select('+mfa.enabled');
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+        if (user.mfa?.enabled) {
+            return res.status(409).json({ success: false, message: 'MFA is already enabled on this account.' });
+        }
+
+        const secret = generateSecret();
+        user.mfa = {
+            enabled: false,
+            secretEnc: encryptSecret(secret),
+            lastUsedStep: -1,
+            recoveryCodeHashes: []
+        };
+        await user.save();
+
+        return res.json({
+            success: true,
+            secret,
+            otpauthUri: buildOtpAuthUri({ secret, accountName: user.email })
+        });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: safeErrorMessage(error, 'Unable to initialize MFA enrollment.') });
+    }
+});
+
+// @desc    Verify initial TOTP code, activate MFA, and issue single-use recovery codes
+// @route   POST /api/auth/mfa/verify
+// @access  Private
+router.post('/mfa/verify', protect, authLimiter, async (req, res) => {
+    try {
+        const { code } = req.body || {};
+        const user = await User.findById(req.user._id).select('+mfa.secretEnc +mfa.lastUsedStep +mfa.recoveryCodeHashes');
+        if (!user || !user.mfa?.secretEnc) {
+            return res.status(400).json({ success: false, message: 'MFA enrollment has not been initiated.' });
+        }
+
+        const secret = decryptSecret(user.mfa.secretEnc);
+        const result = verifyTotp(secret, code, { lastUsedStep: user.mfa.lastUsedStep ?? -1 });
+        if (!result.valid) {
+            return res.status(400).json({
+                success: false,
+                code: result.reason || 'INVALID_MFA_CODE',
+                message: 'Invalid or already-used verification code.'
+            });
+        }
+
+        const { codes, hashes } = generateRecoveryCodes(8);
+        user.mfa.enabled = true;
+        user.mfa.lastUsedStep = result.step;
+        user.mfa.recoveryCodeHashes = hashes;
+        user.mfa.enrolledAt = new Date();
+        await user.save();
+
+        const mfaVerifiedAt = Date.now();
+        const tokens = await sendAuthTokens(req, res, user, { mfaVerifiedAt });
+
+        return res.json({
+            success: true,
+            message: 'Two-factor authentication enabled.',
+            recoveryCodes: codes,
+            mfaVerifiedAt,
+            ...tokens,
+            user: formatUserResponse(user)
+        });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: safeErrorMessage(error, 'Unable to verify MFA enrollment.') });
+    }
+});
+
+// @desc    Complete step-up MFA challenge via TOTP code or single-use recovery code
+// @route   POST /api/auth/mfa/challenge
+// @access  Private
+router.post('/mfa/challenge', protect, authLimiter, async (req, res) => {
+    try {
+        const { code, recoveryCode } = req.body || {};
+        const user = await User.findById(req.user._id).select('+mfa.secretEnc +mfa.lastUsedStep +mfa.recoveryCodeHashes');
+        if (!user || !user.mfa?.enabled) {
+            return res.status(400).json({ success: false, message: 'MFA is not enabled on this account.' });
+        }
+
+        if (recoveryCode) {
+            const hash = hashRecoveryCode(recoveryCode);
+            const updated = await User.findOneAndUpdate(
+                { _id: user._id, 'mfa.recoveryCodeHashes': hash },
+                { $pull: { 'mfa.recoveryCodeHashes': hash } },
+                { returnDocument: 'after' }
+            );
+            if (!updated) {
+                return res.status(401).json({
+                    success: false,
+                    code: 'INVALID_RECOVERY_CODE',
+                    message: 'Invalid or already-used recovery code.'
+                });
+            }
+        } else {
+            const secret = decryptSecret(user.mfa.secretEnc);
+            const result = verifyTotp(secret, code, { lastUsedStep: user.mfa.lastUsedStep ?? -1 });
+            if (!result.valid) {
+                return res.status(401).json({
+                    success: false,
+                    code: result.reason || 'INVALID_MFA_CODE',
+                    message: 'Invalid or already-used verification code.'
+                });
+            }
+            const stepUpdated = await User.findOneAndUpdate(
+                {
+                    _id: user._id,
+                    $or: [{ 'mfa.lastUsedStep': { $lt: result.step } }, { 'mfa.lastUsedStep': null }]
+                },
+                { $set: { 'mfa.lastUsedStep': result.step } },
+                { returnDocument: 'after' }
+            );
+            if (!stepUpdated) {
+                return res.status(401).json({
+                    success: false,
+                    code: 'REPLAY',
+                    message: 'Verification code already used.'
+                });
+            }
+        }
+
+        const mfaVerifiedAt = Date.now();
+        const tokens = await sendAuthTokens(req, res, user, { mfaVerifiedAt });
+
+        return res.json({
+            success: true,
+            message: 'MFA verification complete.',
+            mfaVerifiedAt,
+            ...tokens
+        });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: safeErrorMessage(error, 'Unable to verify MFA challenge.') });
     }
 });
 
