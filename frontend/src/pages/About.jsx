@@ -127,7 +127,7 @@ export default function About() {
               <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 flex items-start gap-3.5">
                 <img
                   src="/images/vipin_founder.jpg"
-                  alt="Vipin Gupta"
+                  alt="Vipin Gupta — Founder & Developer at IndGig"
                   className="w-14 h-14 rounded-xl object-cover border border-stone-200 shadow-xs shrink-0"
                 />
                 <div className="space-y-1">
@@ -136,6 +136,14 @@ export default function About() {
                   <p className="text-xs text-stone-600 leading-relaxed">
                     Works on IndGig’s product, backend architecture, and design.
                   </p>
+                  <a
+                    href="https://vipingupta-portfolio.netlify.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block text-xs font-semibold text-accent-text hover:underline pt-0.5"
+                  >
+                    Portfolio →
+                  </a>
                 </div>
               </div>
 
@@ -143,7 +151,7 @@ export default function About() {
               <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 flex items-start gap-3.5">
                 <img
                   src="/images/abhinandan_cofounder.jpg"
-                  alt="Abhinandan Girjesh Pandey"
+                  alt="Abhinandan Girjesh Pandey — Co-Founder at IndGig"
                   className="w-14 h-14 rounded-xl object-cover border border-stone-200 shadow-xs shrink-0"
                 />
                 <div className="space-y-1">
@@ -152,6 +160,14 @@ export default function About() {
                   <p className="text-xs text-stone-600 leading-relaxed">
                     Focuses on community outreach, user feedback, and partnerships.
                   </p>
+                  <a
+                    href="https://abhinandan.sites.tab.bot/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block text-xs font-semibold text-accent-text hover:underline pt-0.5"
+                  >
+                    Portfolio →
+                  </a>
                 </div>
               </div>
             </div>
