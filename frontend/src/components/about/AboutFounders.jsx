@@ -28,10 +28,10 @@ export default function AboutFounders() {
     <section className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-8">
       <div className="max-w-2xl space-y-2">
         <h2 className="text-2xl sm:text-3xl font-bold text-[#243040]">
-          People behind IndGig
+          Built by
         </h2>
         <p className="text-base text-[#5A6675] leading-relaxed">
-          Built in India as an independent engineering project focused on practical, transparent freelance delivery.
+          Two friends working to make freelance tech projects simpler, clearer, and more reliable.
         </p>
       </div>
 
