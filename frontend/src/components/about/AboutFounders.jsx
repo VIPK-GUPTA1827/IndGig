@@ -31,7 +31,7 @@ export default function AboutFounders() {
           People behind IndGig
         </h2>
         <p className="text-base text-[#5A6675] leading-relaxed">
-          Built in India as an independent engineering project focused on practical, transparent freelance delivery.
+          We&apos;re two friends who started IndGig to make freelance projects easier to manage. We want clients and developers to agree on what needs to be done before work starts, then check in as each part is finished.
         </p>
       </div>
 
