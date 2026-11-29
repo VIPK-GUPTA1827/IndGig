@@ -122,4 +122,22 @@ describe('Private Files & Upload Security (Phase 1)', () => {
     expect(res.body.file.url).toMatch(/^\/uploads\/public\//);
     createdFiles.push(path.join(PUBLIC_UPLOADS_DIR, res.body.file.filename));
   });
+
+  it('blocks uploading attachments to an unrelated conversationId', async () => {
+    const userA = await makeUser({ role: 'client', isEmailVerified: true });
+    const userB = await makeUser({ role: 'freelancer', isEmailVerified: true });
+    const attacker = await makeUser({ role: 'freelancer', isEmailVerified: true });
+
+    const res = await request(app)
+      .post('/api/upload')
+      .set('Authorization', `Bearer ${attacker.token}`)
+      .field('purpose', 'chat')
+      .field('conversationId', `${userA.user._id}_${userB.user._id}`)
+      .attach('file', Buffer.from('Unauthorized chat file'), {
+        filename: 'chat.txt',
+        contentType: 'text/plain'
+      });
+
+    expect(res.status).toBe(403);
+  });
 });

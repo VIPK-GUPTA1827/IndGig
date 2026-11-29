@@ -160,9 +160,17 @@ router.post('/', protect, uploadLimiter, handleUpload, async (req, res, next) =>
       projectId = gig._id;
     }
 
-    const conversationId = typeof req.body?.conversationId === 'string'
-      ? req.body.conversationId.trim().slice(0, 120)
-      : null;
+    let conversationId = null;
+    if (req.body?.conversationId) {
+      const parts = String(req.body.conversationId).trim().split('_');
+      if (parts.length !== 2 || !parts.every((p) => mongoose.isObjectIdOrHexString(p))) {
+        return res.status(400).json({ success: false, message: 'Invalid conversationId' });
+      }
+      if (!parts.includes(String(req.user._id)) && req.user.role !== 'admin') {
+        return res.status(403).json({ success: false, message: 'Not authorized to upload files to this conversation' });
+      }
+      conversationId = parts.sort().join('_');
+    }
 
     const ext = EXT_FROM_MIMETYPE[req.file.mimetype] || '';
     const uniqueSuffix = crypto.randomBytes(16).toString('hex');
@@ -170,41 +178,22 @@ router.post('/', protect, uploadLimiter, handleUpload, async (req, res, next) =>
     const safeDownloadName = sanitizeDownloadName(req.file.originalname, ext);
 
     if (isPublicPurpose) {
+      let storageKey = filename;
+      let publicUrl = `/uploads/public/${filename}`;
+
       if (isCloudinaryConfigured) {
         const result = await streamUploadToCloudinary(req.file.buffer, `indgig/${req.user._id}`);
-        await File.create({
-          ownerId: req.user._id,
-          purpose,
-          visibility: 'public',
-          storageKey: result.public_id,
-          safeDownloadName,
-          detectedMime: req.file.mimetype,
-          bytes: req.file.size,
-          scanStatus: 'clean',
-          url: result.secure_url
-        });
-        return res.status(200).json({
-          success: true,
-          message: 'File uploaded successfully.',
-          file: {
-            filename: result.public_id,
-            originalName: safeDownloadName,
-            mimetype: req.file.mimetype,
-            size: req.file.size,
-            visibility: 'public',
-            url: result.secure_url
-          }
-        });
+        storageKey = result.public_id;
+        publicUrl = result.secure_url;
+      } else {
+        await fs.promises.writeFile(path.join(PUBLIC_UPLOADS_DIR, filename), req.file.buffer);
       }
 
-      const publicPath = path.join(PUBLIC_UPLOADS_DIR, filename);
-      await fs.promises.writeFile(publicPath, req.file.buffer);
-      const publicUrl = `/uploads/public/${filename}`;
       await File.create({
         ownerId: req.user._id,
         purpose,
         visibility: 'public',
-        storageKey: filename,
+        storageKey,
         safeDownloadName,
         detectedMime: req.file.mimetype,
         bytes: req.file.size,
@@ -216,7 +205,7 @@ router.post('/', protect, uploadLimiter, handleUpload, async (req, res, next) =>
         success: true,
         message: 'File uploaded successfully.',
         file: {
-          filename,
+          filename: storageKey,
           originalName: safeDownloadName,
           mimetype: req.file.mimetype,
           size: req.file.size,

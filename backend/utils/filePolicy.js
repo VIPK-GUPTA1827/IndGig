@@ -12,8 +12,7 @@ function ensureStorageDirs() {
 }
 
 async function canReadFile(user, file) {
-  if (!user || !file || user.isSuspended) return false;
-  if (file.visibility === 'public') return true;
+  if (!user || !file || user.isSuspended || file.visibility !== 'private') return false;
 
   const uid = String(user._id);
   if (String(file.ownerId) === uid) return true;
@@ -32,8 +31,8 @@ async function canReadFile(user, file) {
   }
 
   if (file.conversationId) {
-    const parts = String(file.conversationId).split(/[:_]/);
-    if (parts.includes(uid)) return true;
+    const parts = String(file.conversationId).split('_');
+    if (parts.length === 2 && parts.includes(uid)) return true;
     return false;
   }
 
