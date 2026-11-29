@@ -40,6 +40,7 @@ api.use('/saved-searches', require('./routes/savedSearches'));
 api.use('/organizations', require('./routes/organizations'));
 api.use('/plans', require('./routes/plans'));
 api.use('/support', require('./routes/support'));
+api.use('/files', require('./routes/files'));
 api.use('/upload', require('./routes/upload'));
 
 api.get('/health', (req, res) => {
@@ -54,8 +55,9 @@ api.get('/health', (req, res) => {
 app.use('/api/v1', api); // New versioned API root
 app.use('/api', api);    // Backward compatibility for existing web frontend
 
-app.use('/uploads', express.static(
-  path.join(__dirname, 'uploads'),
+// Only serve explicitly public avatar/portfolio assets, never private uploads
+app.use('/uploads/public', express.static(
+  path.join(__dirname, 'uploads/public'),
   { setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff') }
 ));
 
