@@ -46,8 +46,8 @@ export default function AboutHero() {
             />
             <figcaption className="px-2 pt-2.5 pb-1 text-sm font-medium text-[#5A6675] flex flex-wrap items-center justify-between gap-2">
               <span>Planning the next milestone together.</span>
-              <Link to="/" className="text-[#2F6FAB] font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-[#2F6FAB] rounded">
-                View homepage
+              <Link to="/how-it-works" className="text-[#2F6FAB] font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-[#2F6FAB] rounded">
+                See workflow
               </Link>
             </figcaption>
           </figure>

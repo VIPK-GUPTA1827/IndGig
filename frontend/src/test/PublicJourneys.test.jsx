@@ -118,7 +118,7 @@ describe('Public Journeys, Footer & Support Contact', () => {
     expect(heroImg).toHaveAttribute('width', '1024');
     expect(heroImg).toHaveAttribute('height', '576');
     expect(screen.getByText(/Planning the next milestone together\./i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /View homepage/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /See workflow/i })).toHaveAttribute('href', '/how-it-works');
 
     expect(screen.getByText(/Demo payments/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Payment details/i })).toHaveAttribute('href', '/payment-info');
