@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import SiteFooter from '../components/layout/SiteFooter';
+import About from '../pages/About';
 import StartProject from '../pages/StartProject';
 import Contact from '../pages/Contact';
 import { resolveIntent } from '../utils/authIntent';
@@ -99,5 +100,31 @@ describe('Public Journeys, Footer & Support Contact', () => {
       expect(screen.getByText('IND-1234ABCD')).toBeInTheDocument();
       expect(screen.getByText('Support ticket created')).toBeInTheDocument();
     });
+  });
+
+  it('About page renders PublicLayout, hero workspace visual, demo disclosure, founder links, and real CTAs', () => {
+    render(
+      <MemoryRouter initialEntries={['/about']}>
+        <About />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    const heroImg = screen.getByRole('img', { name: /IndGig project workspace preview/i });
+    expect(heroImg).toHaveAttribute('src', '/images/indgig_hero_exact_workspace.jpg');
+    expect(screen.getByText(/Preview Demo Mode · Transparent Status/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Read Payment & Demo Details/i })).toHaveAttribute('href', '/payment-info');
+
+    const links = screen.getAllByRole('link');
+    for (const link of links) {
+      const href = link.getAttribute('href');
+      expect(href).toBeTruthy();
+      expect(href).not.toBe('#');
+    }
+
+    expect(screen.getByRole('link', { name: /^Portfolio/i })).toHaveAttribute('href', 'https://vipingupta-portfolio.netlify.app/');
+    expect(screen.getByRole('link', { name: /^Profile/i })).toHaveAttribute('href', 'https://abhinandan.sites.tab.bot/');
+    expect(screen.getAllByRole('link', { name: /Post a Project/i })[0]).toHaveAttribute('href', '/start/project');
+    expect(screen.getAllByRole('link', { name: /Browse Projects|Explore Projects/i })[0]).toHaveAttribute('href', '/marketplace');
   });
 });
