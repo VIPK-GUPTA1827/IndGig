@@ -7,26 +7,26 @@ const FOUNDERS = [
     name: 'Vipin Gupta',
     role: 'Founder & Full-Stack Engineer',
     photo: '/images/vipin_founder.jpg',
-    alt: 'Vipin Gupta — Founder & Developer at IndGig',
-    bio: 'Leads backend architecture, transactional escrow state, security hardening, and full-stack product delivery on IndGig.',
+    alt: 'Vipin Gupta — Founder & Full-Stack Engineer at IndGig',
+    bio: 'Builds the IndGig website and the systems that track milestones and protect user accounts.',
     portfolioUrl: 'https://vipingupta-portfolio.netlify.app/',
-    portfolioLabel: 'Portfolio'
+    portfolioLabel: 'View portfolio'
   },
   {
     name: 'Abhinandan Girjesh Pandey',
     role: 'Co-Founder & Product Operations',
     photo: '/images/abhinandan_cofounder.jpg',
-    alt: 'Abhinandan Girjesh Pandey — Co-Founder at IndGig',
-    bio: 'Focuses on developer workflows, client onboarding clarity, milestone quality standards, and community feedback.',
+    alt: 'Abhinandan Girjesh Pandey — Co-Founder & Product Operations at IndGig',
+    bio: 'Helps clients get started and listens to developers to understand what could work better.',
     portfolioUrl: 'https://abhinandan.sites.tab.bot/',
-    portfolioLabel: 'Profile'
+    portfolioLabel: 'View profile'
   }
 ];
 
 export default function AboutFounders() {
   return (
-    <section className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-8">
-      <div className="max-w-2xl space-y-2">
+    <section className="max-w-[1200px] mx-auto px-5 sm:px-8 pb-16 space-y-10">
+      <div className="max-w-2xl space-y-2.5">
         <h2 className="text-2xl sm:text-3xl font-bold text-[#243040]">
           People behind IndGig
         </h2>
@@ -44,7 +44,10 @@ export default function AboutFounders() {
             <img
               src={founder.photo}
               alt={founder.alt}
-              className="w-20 h-20 rounded-xl object-cover border border-[#DDE5ED] shrink-0"
+              width={112}
+              height={112}
+              loading="lazy"
+              className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover border border-[#DDE5ED] shrink-0"
             />
             <div className="space-y-2">
               <div>
@@ -56,7 +59,7 @@ export default function AboutFounders() {
                 href={founder.portfolioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#243040] hover:text-[#2F6FAB] transition-colors pt-1"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#243040] hover:text-[#2F6FAB] transition-colors pt-1 focus-visible:outline-2 focus-visible:outline-[#2F6FAB] rounded"
               >
                 {founder.portfolioLabel} <ExternalLink className="w-3.5 h-3.5" />
               </a>
@@ -65,29 +68,29 @@ export default function AboutFounders() {
         ))}
       </div>
 
-      <div className="rounded-2xl bg-white border border-[#DDE5ED] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h3 className="text-lg font-bold text-[#243040]">Ready to try the workflow?</h3>
+      <div className="rounded-2xl bg-white border border-[#DDE5ED] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-1.5">
+          <h3 className="text-xl font-bold text-[#243040]">Ready to start a project?</h3>
           <p className="text-base text-[#5A6675]">
-            Post a project brief, browse open gigs, or reach out directly if you spot something we can improve.
+            Share what you want to build, or browse projects looking for a developer.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Link
             to="/start/project"
-            className="rounded-xl bg-[#F2A541] hover:bg-[#D9943A] px-5 py-2.5 text-sm font-bold text-[#243040] transition-colors"
+            className="rounded-xl bg-[#F2A541] hover:bg-[#D9943A] px-5 py-2.5 text-sm font-bold text-[#243040] transition-colors focus-visible:outline-2 focus-visible:outline-[#2F6FAB]"
           >
             Post a Project
           </Link>
           <Link
             to="/marketplace"
-            className="rounded-xl border border-[#DDE5ED] hover:bg-[#EAF1F7] px-5 py-2.5 text-sm font-bold text-[#243040] transition-colors"
+            className="rounded-xl border border-[#DDE5ED] hover:bg-[#EAF1F7] px-5 py-2.5 text-sm font-bold text-[#243040] transition-colors focus-visible:outline-2 focus-visible:outline-[#2F6FAB]"
           >
-            Explore Projects
+            Browse Projects
           </Link>
           <Link
             to="/contact"
-            className="rounded-xl border border-[#DDE5ED] hover:bg-[#EAF1F7] px-5 py-2.5 text-sm font-bold text-[#2F6FAB] transition-colors"
+            className="px-2 py-2 text-sm font-semibold text-[#2F6FAB] hover:underline focus-visible:outline-2 focus-visible:outline-[#2F6FAB] rounded"
           >
             Contact Support
           </Link>

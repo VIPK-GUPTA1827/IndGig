@@ -10,8 +10,8 @@ export default function About() {
   return (
     <PublicLayout>
       <Seo
-        title="About IndGig — Milestone-Based Tech Marketplace"
-        description="Learn why IndGig is being built for startups and technical developers in India, how milestone scopes work, and what Preview Demo Mode covers."
+        title="About IndGig"
+        description="A place for teams and developers in India to explore past work, agree on project milestones, and review each part together."
         canonical="https://indgig.vercel.app/about"
       />
       <AboutHero />

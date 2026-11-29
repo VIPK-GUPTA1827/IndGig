@@ -103,7 +103,7 @@ describe('Public Journeys, Footer & Support Contact', () => {
     });
   });
 
-  it('About page renders PublicLayout, hero workspace visual, demo disclosure, founder links, and real CTAs', () => {
+  it('About page renders PublicLayout, 3D milestone illustration, demo disclosure, founder links, and real CTAs', () => {
     render(
       <MemoryRouter initialEntries={['/about']}>
         <About />
@@ -111,10 +111,18 @@ describe('Public Journeys, Footer & Support Contact', () => {
     );
 
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
-    const heroImg = screen.getByRole('img', { name: /IndGig project workspace preview/i });
-    expect(heroImg).toHaveAttribute('src', '/images/indgig_hero_exact_workspace.jpg');
-    expect(screen.getByText(/Preview Demo Mode · Transparent Status/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Read Payment & Demo Details/i })).toHaveAttribute('href', '/payment-info');
+    const heroImg = screen.getByRole('img', {
+      name: /A client and developer plan their next milestone at a board with the IndGig logo\./i
+    });
+    expect(heroImg).toHaveAttribute('src', '/images/indgig-milestone-team.png');
+    expect(heroImg).toHaveAttribute('width', '1024');
+    expect(heroImg).toHaveAttribute('height', '576');
+    expect(screen.getByText(/Planning the next milestone together\./i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /View homepage/i })).toHaveAttribute('href', '/');
+
+    expect(screen.getByText(/Demo payments/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Payment details/i })).toHaveAttribute('href', '/payment-info');
+    expect(screen.getByRole('link', { name: /How milestones work/i })).toHaveAttribute('href', '/how-it-works#milestones');
 
     const links = screen.getAllByRole('link');
     for (const link of links) {
@@ -123,10 +131,11 @@ describe('Public Journeys, Footer & Support Contact', () => {
       expect(href).not.toBe('#');
     }
 
-    expect(screen.getByRole('link', { name: /^Portfolio/i })).toHaveAttribute('href', 'https://vipingupta-portfolio.netlify.app/');
-    expect(screen.getByRole('link', { name: /^Profile/i })).toHaveAttribute('href', 'https://abhinandan.sites.tab.bot/');
+    expect(screen.getByRole('link', { name: /^View portfolio/i })).toHaveAttribute('href', 'https://vipingupta-portfolio.netlify.app/');
+    expect(screen.getByRole('link', { name: /^View profile/i })).toHaveAttribute('href', 'https://abhinandan.sites.tab.bot/');
     expect(screen.getAllByRole('link', { name: /Post a Project/i })[0]).toHaveAttribute('href', '/start/project');
-    expect(screen.getAllByRole('link', { name: /Browse Projects|Explore Projects/i })[0]).toHaveAttribute('href', '/marketplace');
+    expect(screen.getAllByRole('link', { name: /Browse Projects/i })[0]).toHaveAttribute('href', '/marketplace');
+    expect(screen.getAllByRole('link', { name: /Contact Support/i })[0]).toHaveAttribute('href', '/contact');
   });
 
   it('ScrollToTop resets scroll to (0, 0) on route navigation without hash', () => {

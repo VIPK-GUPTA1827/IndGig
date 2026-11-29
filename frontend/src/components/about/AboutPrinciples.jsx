@@ -4,34 +4,34 @@ import { Code2, ShieldCheck, Compass } from 'lucide-react';
 const PILLARS = [
   {
     icon: Code2,
-    title: 'Real work over buzzwords',
+    title: 'See what developers have built',
     description:
-      'Developers showcase GitHub repositories, architecture notes, and live deployments so hiring decisions rest on shipped software rather than keyword-stuffed CVs.'
+      'Explore GitHub projects and live demos to see how a developer works.'
   },
   {
     icon: ShieldCheck,
-    title: 'Stage-by-stage milestone clarity',
+    title: 'Agree on each milestone',
     description:
-      'Before coding begins, both sides agree on concrete deliverables, acceptance checks, and milestone budgets so neither scope nor expectations drift silently.'
+      'Decide what each stage includes, when it is due, and how you will review the work.'
   },
   {
     icon: Compass,
-    title: 'Focused technical craft',
+    title: 'Find the right technical skills',
     description:
-      'We focus strictly on software engineering, web and mobile builds, AI/Data pipelines, Cloud/DevOps, and product UI/UX rather than generic non-technical categories.'
+      'Find people who work on websites, mobile apps, AI, cloud systems, and product design.'
   }
 ];
 
 export default function AboutPrinciples() {
   return (
     <section className="bg-white border-y border-[#DDE5ED] py-12 sm:py-16">
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="max-w-2xl space-y-2">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-8">
+        <div className="max-w-2xl space-y-3">
           <h2 className="text-2xl sm:text-3xl font-bold text-[#243040]">
             Why we&apos;re building IndGig
           </h2>
-          <p className="text-base text-[#5A6675] leading-relaxed">
-            Technical hiring breaks down when scope is ambiguous and proof of work is buried. We designed IndGig around three practical standards.
+          <p className="text-base sm:text-lg text-[#5A6675] leading-relaxed">
+            It&apos;s hard to choose a developer from a resume alone. Even after you find someone, you both need a clear idea of what&apos;s expected. We built IndGig to make those conversations easier.
           </p>
         </div>
 
