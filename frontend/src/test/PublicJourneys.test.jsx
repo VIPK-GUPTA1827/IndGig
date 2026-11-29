@@ -1,8 +1,9 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, Link } from 'react-router-dom';
 import SiteFooter from '../components/layout/SiteFooter';
+import ScrollToTop from '../components/layout/ScrollToTop';
 import About from '../pages/About';
 import StartProject from '../pages/StartProject';
 import Contact from '../pages/Contact';
@@ -126,5 +127,23 @@ describe('Public Journeys, Footer & Support Contact', () => {
     expect(screen.getByRole('link', { name: /^Profile/i })).toHaveAttribute('href', 'https://abhinandan.sites.tab.bot/');
     expect(screen.getAllByRole('link', { name: /Post a Project/i })[0]).toHaveAttribute('href', '/start/project');
     expect(screen.getAllByRole('link', { name: /Browse Projects|Explore Projects/i })[0]).toHaveAttribute('href', '/marketplace');
+  });
+
+  it('ScrollToTop resets scroll to (0, 0) on route navigation without hash', () => {
+    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <ScrollToTop />
+        <Link to="/about">Go to About</Link>
+      </MemoryRouter>
+    );
+
+    expect(scrollSpy).toHaveBeenCalledWith(0, 0);
+    scrollSpy.mockClear();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Go to About' }));
+    expect(scrollSpy).toHaveBeenCalledWith(0, 0);
+    scrollSpy.mockRestore();
   });
 });
